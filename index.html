@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Eidolon</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@300;700&family=Roboto+Mono:wght@300;500&family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+
+<style>
+* { 
+  box-sizing: border-box; 
+  cursor: crosshair; 
+}
+
+a, button, .mini-play-btn, .credits {
+  cursor: cell; 
+}
+
+body {
+  margin: 0;
+  height: 100vh;
+  background-color: #151515; 
+  overflow: hidden;
+  position: relative;
+  font-family: 'Roboto Condensed', sans-serif;
+}
+
+/* ESTÁTICA GLOBAL */
+#tv-static {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 1;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+container {
+  height: 100vh;
+  width: 100vw;
+  display: grid;
+  place-items: center;
+  position: relative;
+  z-index: 10;
+}
+
+.hero { position: relative; text-align: center; }
+
+/* TV CENTRAL */
+.tv-center-container {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 850px;
+  z-index: 4;
+}
+.tv-image { width: 100%; height: auto; filter: grayscale(1) contrast(1.1) brightness(0.75); }
+
+/* MANOS GRISÁCEAS */
+#left-hand, #right-hand {
+  position: fixed;
+  top: -60px;
+  width: 480px;
+  z-index: 3;
+  pointer-events: none;
+  filter: contrast(105%) brightness(1.1) grayscale(1); 
+}
+#left-hand { left: -80px; margin-top: 40px; }
+#right-hand { right: -80px; }
+
+/* TÍTULO Y BARRA */
+.title-wrapper { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+.red-bar {
+  position: absolute; width: 110%; height: 82px; background-color: #660000;
+  z-index: 50; opacity: 0.85; filter: blur(2px); pointer-events: none;
+  top: 50%; left: 50%; transform: translate(-50%, -10%); 
+}
+
+#header-title {
+  position: relative; font-family: 'UnifrakturMaguntia', serif; font-size: 170px;
+  letter-spacing: -3px; z-index: 100; margin: 0;
+  background: linear-gradient(90deg, #000 0%, #aaa 50%, #000 100%);
+  background-size: 200% auto; color: transparent;
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.4);
+  filter: blur(0.7px); animation: textWave 5s linear infinite;
+}
+@keyframes textWave { 0% { background-position: 200% center; } 100% { background-position: 0% center; } }
+
+#header-subtitle {
+  margin-top: 10px; font-family: 'Roboto Condensed', sans-serif; font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; color: #555; z-index: 110;
+}
+#header-subtitle span {
+  display: block; max-width: 580px; margin: 14px auto 0;
+  font-family: 'Roboto Mono', monospace; font-size: 8px; line-height: 1.6;
+  color: #ddd; background-color: #440000; padding: 6px 12px;
+  opacity: 0.95; border-left: 2px solid #660000;
+}
+
+/* REPRODUCTOR MINI */
+.mini-player {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 240px;
+  background: rgba(20, 20, 20, 0.9);
+  border: 1px solid #333;
+  padding: 8px 12px;
+  border-radius: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  z-index: 1000;
+  backdrop-filter: blur(5px);
+}
+
+.mini-play-btn {
+  width: 28px;
+  height: 28px;
+  background: #660000;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 10px;
+  transition: 0.2s;
+}
+
+.mini-info { display: flex; flex-direction: column; }
+.mini-title { color: #eee; font-size: 10px; font-weight: 700; text-transform: uppercase; }
+.mini-artist { color: #666; font-size: 8px; }
+
+/* CRÉDITOS ESQUINA INFERIOR IZQUIERDA - SÍMBOLO 𖤐 */
+.credits {
+  position: fixed;
+  bottom: 25px;
+  left: 25px;
+  z-index: 1000;
+  color: #555;
+  font-size: 28px; /* Tamaño ajustado para el símbolo */
+  transition: 0.4s ease;
+  display: flex;
+  align-items: center;
+}
+
+.credits .author-text {
+  font-size: 10px;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition: 0.4s ease;
+  font-family: 'Roboto Mono', monospace;
+  letter-spacing: 1.5px;
+  margin-left: 10px;
+}
+
+.credits:hover { color: #880000; filter: drop-shadow(0 0 8px rgba(102, 0, 0, 0.6)); }
+.credits:hover .author-text { opacity: 1; transform: translateX(0px); color: #888; }
+
+audio { display: none; }
+</style>
+</head>
+<body>
+
+<canvas id="tv-static"></canvas>
+
+<container>
+  <header class="hero">
+    <div class="tv-center-container">
+      <img src="https://u.cubeupload.com/zmonochrome/f3acf43361eabf4ad919.png" class="tv-image" alt="TV Center">
+    </div>
+
+    <img id="left-hand" src="https://u.cubeupload.com/zmonochrome/leftremovebgpreview.png" alt="Left Hand">
+    <img id="right-hand" src="https://u.cubeupload.com/zmonochrome/rightremovebgpreview.png" alt="Right Hand">
+
+    <div class="title-wrapper">
+        <div class="red-bar"></div>
+        <h1 id="header-title">Eidolon.</h1>
+    </div>
+
+    <div id="header-subtitle">
+      25+ Jcink Premium †
+      <span>
+        Immortality is not a gift — Immortality is an achievement;  
+        And only those who strive mightily shall possess it.
+      </span>
+    </div>
+  </header>
+</container>
+
+<div class="credits">
+  𖤐 <span class="author-text">by nai</span>
+</div>
+
+<div class="mini-player">
+  <div class="mini-play-btn" onclick="togglePlay()">
+    <span id="p-icon">▶</span>
+  </div>
+  <div class="mini-info">
+    <div class="mini-title">Big Bad Wolf</div>
+    <div class="mini-artist">In This Moment</div>
+  </div>
+  <audio id="audioFile" src="https://www.dropbox.com/scl/fi/0wuk7v5vcl3riihlqr424/In-This-Moment-Big-Bad-Wolf-Lyrics-s85Ij9vRt7w.mp3?rlkey=met3zfqfwksfb8657xshhzhz7&st=9ygllk62&raw=1"></audio>
+</div>
+
+<script>
+  const audio = document.getElementById('audioFile');
+  const pIcon = document.getElementById('p-icon');
+
+  function togglePlay() {
+    if (audio.paused) {
+      audio.play();
+      pIcon.innerText = "LL";
+    } else {
+      audio.pause();
+      pIcon.innerText = "▶";
+    }
+  }
+
+  const canvas = document.getElementById('tv-static');
+  const ctx = canvas.getContext('2d');
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function noise(ctx) {
+    const w = ctx.canvas.width;
+    const h = ctx.canvas.height;
+    const idata = ctx.createImageData(w, h);
+    const buffer32 = new Uint32Array(idata.data.buffer);
+    for (let i = 0; i < buffer32.length; i++) {
+      buffer32[i] = Math.random() < 0.5 ? 0xff000000 : 0xffffffff;
+    }
+    ctx.putImageData(idata, 0, 0);
+  }
+
+  (function loop() {
+    noise(ctx);
+    requestAnimationFrame(loop);
+  })();
+</script>
+
+</body>
+</html>
